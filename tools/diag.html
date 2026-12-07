@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>diag</title></head>
+<body style="margin:0;background:#000">
+<canvas id="stage" width="1280" height="800"></canvas>
+<pre id="out" style="color:#0f0;font:12px monospace"></pre>
+<script type="module">
+const out = [];
+window.addEventListener('error', e => out.push('ERR ' + e.message + ' @' + e.filename + ':' + e.lineno));
+window.addEventListener('unhandledrejection', e => out.push('REJ ' + e.reason));
+const oldWarn = console.error;
+console.error = (...a) => { out.push('CONSOLE ' + a.join(' ')); oldWarn(...a); };
+await import('../game/src/main.js');
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+await new Promise(r => setTimeout(r, 900));
+const shot = new URLSearchParams(location.search).get('shot') || 'cover';
+function stats(x, y, w, h) {
+  const d = ctx.getImageData(x, y, w, h).data;
+  let sum = 0, max = 0, bright = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = (d[i] * 0.30 + d[i+1] * 0.59 + d[i+2] * 0.11);
+    sum += l; if (l > max) max = l; if (l > 90) bright++;
+  }
+  const n = d.length / 4;
+  return 'mean=' + (sum / n).toFixed(1) + ' max=' + max.toFixed(0) + ' >90=' + (100 * bright / n).toFixed(1) + '%';
+}
+const regions = {
+  all: [0, 0, 1280, 800], window: [62, 58, 296, 336], lamp: [664, 20, 300, 500],
+  stove: [372, 280, 172, 248], keeper: [520, 230, 160, 380], chest: [976, 372, 224, 190],
+  dialogue: [46, 604, 1188, 132], pockets: [46, 746, 1188, 46], floor: [0, 520, 1280, 280]
+};
+for (const [k, r] of Object.entries(regions)) out.push(shot + ' ' + k + ' ' + stats(...r));
+out.push('scroll ' + document.documentElement.scrollWidth + 'x' + document.documentElement.scrollHeight);
+document.getElementById('out').textContent = out.join('\n');
+document.title = 'DIAG-READY';
+</script>
+</body></html>
