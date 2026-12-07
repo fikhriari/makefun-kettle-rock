@@ -120,8 +120,9 @@ function frame(now) {
   drawDialogue(ctx, queue[0] || null);
   drawInventory(ctx, state, null);
   // A screenshot run pins the cursor where it wants it; play follows the mouse.
-  if (shot && shot.hover && hover) drawHover(ctx, hover, shot.hover.x, shot.hover.y);
-  else if (!shot) drawHover(ctx, hover, mouse.x, mouse.y);
+  const held = state.held ? ITEMS[state.held].label : '';
+  if (shot && shot.hover && hover) drawHover(ctx, hover, shot.hover.x, shot.hover.y, caption(state, hover, held));
+  else if (!shot) drawHover(ctx, hover, mouse.x, mouse.y, caption(state, hover, held));
 
   if (state.flags.ending) drawBanner(ctx, 'The Kestrel answers', 'three flashes · kettle rock holds its light');
 

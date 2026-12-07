@@ -162,12 +162,12 @@ export function drawItem(ctx, id, cx, cy, scale) {
   ctx.restore();
 }
 
-export function drawHover(ctx, spot, mx, my) {
+export function drawHover(ctx, spot, mx, my, text) {
   if (!spot) return;
   const pad = 10;
   ctx.save();
   ctx.font = `600 16px ${FONT_UI}`;
-  const label = spot.label;
+  const label = text || spot.name || spot.id;
   const w = ctx.measureText(label).width + pad * 2;
   let x = mx + 20, y = my - 34;
   if (x + w > 1250) x = mx - w - 14;
