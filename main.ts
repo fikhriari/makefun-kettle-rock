@@ -4,7 +4,7 @@
 //
 // Run it locally with:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // Play the game with:   node serve.ts   (then open http://localhost:8080)
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -35,10 +35,20 @@ mkdirSync(OUT, { recursive: true });
 copyInto('game');
 copyInto('screenshots');
 
+// What the entry weighs against the gate's own limits, printed so a local run says it first.
+function tally(dir: string): string {
+  const files = readdirSync(dir, { recursive: true }) as string[];
+  const bytes = files.reduce((sum, f) => {
+    const p = join(dir, f);
+    return sum + (statSync(p).isFile() ? statSync(p).size : 0);
+  }, 0);
+  return `${files.length} entries, ${Math.round(bytes / 1024)} KiB`;
+}
+
 try {
   const dossier = buildDossier(OUT, CAPS);
   writeFileSync(join(OUT, 'dossier.json'), dossier);
-  console.log(`dossier.json ${dossier.length} bytes; game and screenshots copied to ${OUT}`);
+  console.log(`dossier.json ${dossier.length} bytes (cap ${CAPS.text_max_bytes}); game ${tally(join(OUT, 'game'))}; screenshots ${tally(join(OUT, 'screenshots'))}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`the dossier was refused: ${err.message}`);
