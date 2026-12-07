@@ -67,10 +67,12 @@ function pocketAt(m) {
 
 function act(spot) {
   if (state.held) {
-    if (state.held === 'oil' || state.held === 'lit' || state.held === 'key') armTarget = 1;
-    queue = use(state, state.held, spot.id);
-    if (spot.id === 'lamp') sfx.pour();
-    if (state.flags.lampLit) sfx.lit();
+    const used = state.held;
+    if (used === 'oil' || used === 'lit' || used === 'key') armTarget = 1;
+    queue = use(state, used, spot.id);
+    if (spot.id === 'lamp' && used === 'oil') sfx.pour();
+    if (spot.id === 'stove' && used === 'spill') sfx.spark();
+    if (spot.id === 'lamp' && used === 'lit') sfx.lit();
     setTimeout(() => { armTarget = 0; }, 900);
     return;
   }
@@ -81,6 +83,7 @@ function act(spot) {
   }
   queue = examine(state, spot.id);
   if (spot.id === 'stove') state.flags.stoveSeen = true;
+  if (spot.id === 'window') sfx.wave();
   if (spot.id === 'coat' && state.flags.keyTaken) sfx.pick();
   if (spot.id === 'chest' && state.flags.chestOpen) sfx.clunk();
   sfx.step();
