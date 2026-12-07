@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>play test</title></head>
+<body style="margin:0;background:#000">
+<canvas id="stage" width="1280" height="800"></canvas>
+<pre id="out" style="color:#7f7;font:12px monospace"></pre>
+<script type="module">
+const lines = [];
+window.addEventListener('error', e => lines.push('ERR ' + e.message));
+await import('../game/src/main.js');
+const canvas = document.getElementById('stage');
+const game = window.kettleRock;
+const box = () => canvas.getBoundingClientRect();
+const at = (x, y) => ({ clientX: box().left + x, clientY: box().top + y });
+function move(x, y) { canvas.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, ...at(x, y) })); }
+function click(x, y) {
+  move(x, y);
+  canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, ...at(x, y) }));
+  while (game.pending()) game.advance();
+}
+const key = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+const has = (id) => game.state.bag.includes(id);
+
+click(1044, 250);                       // oilskin: look
+click(1044, 250);                       // oilskin: the key comes off the nail
+lines.push('key taken: ' + has('key') + ' held=' + game.state.held);
+if (has('key')) click(1080, 470);       // key on the padlock
+lines.push('chest open: ' + game.state.flags.chestOpen + ' oil: ' + has('oil'));
+key('2'); click(806, 250);              // oil into the lamp
+lines.push('oil poured: ' + game.state.flags.oilPoured + ' oil spent: ' + !has('oil'));
+click(450, 400); click(450, 400);       // stove: look, then take a paper spill
+lines.push('spill: ' + has('spill'));
+key('2'); click(450, 400);              // spill into the ember
+lines.push('spill lit: ' + game.state.flags.spillLit + ' lit in hand: ' + has('lit'));
+key('2'); click(806, 250);              // the burning spill to the wick
+lines.push('lamp lit: ' + game.state.flags.lampLit);
+click(200, 200);                        // look at the window
+lines.push('window line: ' + document.title);
+lines.push('final bag: ' + game.state.bag.join(',') + ' held=' + game.state.held);
+document.getElementById('out').textContent = lines.join('\n');
+document.title = 'PLAYTEST-READY';
+</script>
+</body></html>

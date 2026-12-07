@@ -131,5 +131,11 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// A tiny hook so a screenshot run can name the state it wants in the console.
-window.kettleRock = { state, caption: (spot) => caption(state, spot, state.held ? ITEMS[state.held].label : '') };
+// A small console hook: a screenshot run sets the room it wants, and a play test
+// drives the same clicks a player would without having to wait out the dialogue.
+window.kettleRock = {
+  state,
+  pending: () => queue.length,
+  advance: () => queue.shift(),
+  caption: (spot) => caption(state, spot, state.held ? ITEMS[state.held].label : ''),
+};
