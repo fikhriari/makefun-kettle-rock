@@ -38,6 +38,7 @@ export function preset(name) {
     s.flags.oilPoured = true;
     take(s, 'lit');
     s.held = 'lit';
+    s.light = 0;                // the wick is wet, not burning: the room is still dark
     return {
       state: s,
       t: 2.1,
@@ -54,6 +55,7 @@ export function preset(name) {
   s.flags.lampLit = true;
   s.flags.catMet = true;
   s.flags.ledgerRead = true;
+  s.light = 1;                  // the lamp is burning: the room is lit again
   return {
     state: s,
     t: 1.4,

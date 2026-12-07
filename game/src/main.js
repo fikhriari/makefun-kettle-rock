@@ -108,6 +108,8 @@ let last = 0;
 function frame(now) {
   const t = shot ? shot.t : now / 1000;
   arm += (armTarget - arm) * 0.14;
+  // The lamp answers in a beat, not in one frame: the room's light ramps toward its flag.
+  if (!shot) state.light += ((state.flags.lampLit ? 1 : 0) - state.light) * 0.12;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   paintRoom(ctx, state, t);

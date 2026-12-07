@@ -637,6 +637,38 @@ function paintGrain(ctx) {
   ctx.fillRect(0, 0, W, H);
 }
 
+// ---------- the light in the room ----------
+// One pass over everything already painted. With the lamp out the room is nearly black:
+// only the storm window's cold light is left, falling off from the window's end, and the
+// corners go first. With the lamp lit this takes nothing away, so the warm spill paintLamp
+// drew stands alone. s.light ramps in main.js, so the room goes dark or bright over a beat.
+function paintNight(ctx, s) {
+  const light = Math.max(0, Math.min(1, s.light ?? (s.flags.lampLit ? 1 : 0)));
+  if (light >= 0.995) return;
+  const dark = 1 - light;
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = dark;
+  ctx.fillStyle = '#22303c';           // cold stone grey: the room multiplied down to it
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = dark;
+  ctx.fillStyle = radial(ctx, 220, 250, 1060, '#ffffff', '#16222c');
+  ctx.fillRect(0, 0, W, H);            // the far corners darken before the window wall
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = dark;
+  ctx.fillStyle = radial(ctx, 220, 250, 640, 'rgba(126,172,212,0.34)', 'rgba(126,172,212,0)');
+  ctx.fillRect(0, 0, W, H);            // what the window still gives the wall and the floor
+  ctx.restore();
+}
+
 export function paintRoom(ctx, s, t) {
   paintWall(ctx);
   paintWindow(ctx, t);
@@ -648,6 +680,7 @@ export function paintRoom(ctx, s, t) {
   paintChest(ctx, s);
   paintLamp(ctx, s, t);
   paintGrain(ctx);
+  paintNight(ctx, s);
 }
 
 export { rr, poly, radial };

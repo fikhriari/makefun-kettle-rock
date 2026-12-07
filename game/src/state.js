@@ -16,6 +16,7 @@ export function newState() {
     bag: [],            // item ids, in the order picked up
     held: null,         // the item the cursor is carrying
     toast: '',          // one line of narration for the moment
+    light: 0,           // how much light is in the room now, 0 dark to 1 lamp lit
   };
 }
 
